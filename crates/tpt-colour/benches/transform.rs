@@ -5,7 +5,9 @@
 //! Run with `cargo bench -p tpt-colour`. CI compares a pull request with its base commit
 //! (see .github/workflows/ci.yml, job `bench-regression`).
 
-use criterion::{Criterion, Throughput, black_box, criterion_group, criterion_main};
+use std::hint::black_box;
+
+use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use tpt_colour::contrast::apca_contrast;
 use tpt_colour::icc::{ColourTransform, IccProfile, RenderingIntent};
 use tpt_colour::parse::parse_colour;
