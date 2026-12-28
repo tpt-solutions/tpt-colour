@@ -24,6 +24,7 @@
 mod math;
 mod named;
 
+pub mod colour;
 pub mod composite;
 pub mod contrast;
 pub mod difference;
