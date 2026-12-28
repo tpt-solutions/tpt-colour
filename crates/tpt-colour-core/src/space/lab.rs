@@ -158,6 +158,23 @@ impl ColourSpace<3> for Oklch {
     }
 }
 
+/// CIE L*a*b* with the D50 reference white, the white ICC profiles use for their PCS.
+///
+/// XYZ is D65-relative at this trait's boundary, as everywhere else in the crate, so `from_xyz`
+/// and `to_xyz` adapt between the two whites with Bradford.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Lab50;
+
+impl ColourSpace<3> for Lab50 {
+    fn to_xyz(&self, lab: [f32; 3]) -> [f32; 3] {
+        d50_to_d65(lab_to_xyz_white(lab, D50))
+    }
+
+    fn from_xyz(&self, xyz: [f32; 3]) -> [f32; 3] {
+        xyz_to_lab_white(d65_to_d50(xyz), D50)
+    }
+}
+
 #[cfg(test)]
 mod hue_tests {
     use super::to_polar;
@@ -178,22 +195,5 @@ mod hue_tests {
             );
             assert!(h.is_sign_positive(), "hue {h} is negative zero for {lab:?}");
         }
-    }
-}
-
-/// CIE L*a*b* with the D50 reference white, the white ICC profiles use for their PCS.
-///
-/// XYZ is D65-relative at this trait's boundary, as everywhere else in the crate, so `from_xyz`
-/// and `to_xyz` adapt between the two whites with Bradford.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Lab50;
-
-impl ColourSpace<3> for Lab50 {
-    fn to_xyz(&self, lab: [f32; 3]) -> [f32; 3] {
-        d50_to_d65(lab_to_xyz_white(lab, D50))
-    }
-
-    fn from_xyz(&self, xyz: [f32; 3]) -> [f32; 3] {
-        xyz_to_lab_white(d65_to_d50(xyz), D50)
     }
 }
