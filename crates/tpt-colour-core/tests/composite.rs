@@ -55,10 +55,10 @@ fn interpolation_has_no_dark_fringe() {
     // Halfway between opaque red and transparent: straight colour stays red.
     let transparent = PremultipliedRgba::TRANSPARENT;
     let mid = PremultipliedRgba {
-        r: (RED.r + transparent.r) * 0.5,
-        g: (RED.g + transparent.g) * 0.5,
-        b: (RED.b + transparent.b) * 0.5,
-        a: (RED.a + transparent.a) * 0.5,
+        r: f32::midpoint(RED.r, transparent.r),
+        g: f32::midpoint(RED.g, transparent.g),
+        b: f32::midpoint(RED.b, transparent.b),
+        a: f32::midpoint(RED.a, transparent.a),
     };
     let straight = mid.to_straight();
     assert!((straight[0] - 1.0).abs() < 1e-6);
