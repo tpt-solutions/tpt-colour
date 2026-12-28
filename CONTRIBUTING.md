@@ -25,8 +25,10 @@ cargo check --workspace --target thumbv7em-none-eabihf
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 ```
 
-The oracle tests need ICC test profiles that are not in the repository. Set `TPT_ICC_DIR` to a
-directory that holds them. Under CI (`CI` set), a missing profile fails the test.
+Some oracle tests need ICC test profiles that are not in the repository (RSWOP, ewrgb18, PRMG,
+ROMM and Probe). Set `TPT_ICC_DIR` to a directory that holds them to run those tests. Without it
+they are skipped, and CI skips them. If `TPT_ICC_DIR` is set and a profile is missing from it,
+the test fails.
 
 ## Changing a golden or a recorded value
 

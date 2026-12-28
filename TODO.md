@@ -150,7 +150,7 @@ Nothing here publishes a crate. Publishing itself stays with the maintainer.
 - [~] `Dependabot` is configured (`.github/dependabot.yml`), and `CHANGELOG.md` is started. `release-plz` opens release pull requests with `publish = false` (`.github/workflows/release-plz.yml`, `release-plz.toml`). Renovate is not added, because Dependabot already covers the same ground.
 - [x] `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates and a PR template.
 - [x] CI: a `RUSTDOCFLAGS=-D warnings` doc build is added. Coverage (`cargo llvm-cov`, lcov artifact), `cargo hack --feature-powerset`, wasm-bindgen tests under Node and a playground build, Python wheels (Linux and Windows), the C ABI with a header-in-sync check and ctypes tests, the mdBook build and example tests, a semver check and a criterion benchmark comparison against the base commit are all in `.github/workflows/ci.yml`. Benchmarks and semver checks are informational. Those jobs run in GitHub, and their YAML has been checked locally, not run.
-- [x] CI oracle job fails, not skips, when a profile is missing (`skip_or_fail` in `littlecms.rs`, which checks `CI`).
+- [x] CI oracle job: the committed-profile tests are a hard gate. The external-profile tests skip when `TPT_ICC_DIR` is unset, and fail when it is set but a profile is missing (`skip_or_fail` in `littlecms.rs`). Running the external tests in CI needs the profiles supplied (see the Open Items).
 - [~] More fuzz targets: `lut_eval` and `transform_full` added, with seed corpora in `fuzz/corpus/`, and the CI fuzz job runs all three. Replay test covers the seeds on every platform. Not run under libFuzzer here (needs Linux). Still open: `mAB` and `mft` seeds, and corpus caching.
 
 ### Adoption

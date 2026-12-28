@@ -3,8 +3,9 @@
 //! The reference outputs live in `tests/fixtures/` and were produced by
 //! `tools/oracle/generate_littlecms.py`. The profiles themselves are not in the repository.
 //! They are read from the directory in `TPT_ICC_DIR`, or from the Windows colour directory
-//! if that exists. Without either, the tests are skipped and say so, unless `CI` is set, in which
-//! case a missing profile fails the test.
+//! if that exists. Without either, the profile tests are skipped and say so. If `TPT_ICC_DIR` is
+//! set but the profile is not in it, the test fails, because that is a misconfiguration.
+//! The tests that use only the committed sRGB profiles always run.
 
 use std::path::{Path, PathBuf};
 
@@ -257,12 +258,13 @@ fn rswop_cmyk_relative_matches_littlecms() {
     assert!(worst <= MAX_CODE_ERROR, "worst error {worst} codes");
 }
 
-/// Reports a missing ICC profile. Locally the test is skipped with a note. When `CI` is set (as
-/// it is on GitHub Actions) the test fails, so the oracle job cannot pass without running.
+/// Reports a missing ICC profile. If `TPT_ICC_DIR` is not set, the test is skipped with a note,
+/// as it is on CI, where the external profiles are not available. If `TPT_ICC_DIR` is set, the
+/// profile must be in that directory, so a wrong path fails the test instead of skipping it.
 fn skip_or_fail(message: std::fmt::Arguments<'_>) {
     assert!(
-        std::env::var_os("CI").is_none(),
-        "{message}: the oracle must run in CI, so a missing profile is a failure"
+        std::env::var_os("TPT_ICC_DIR").is_none(),
+        "{message}: TPT_ICC_DIR is set, so the profile must be in it"
     );
     eprintln!("{message}");
 }

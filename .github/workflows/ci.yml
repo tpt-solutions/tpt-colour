@@ -82,8 +82,9 @@ jobs:
       - run: cargo test -p tpt-colour-manage --test determinism --test golden
 
   oracle:
-    # LittleCMS parity. Profiles are not in the repository, so these tests skip unless
-    # TPT_ICC_DIR points at a directory with RSWOP.icm and ewrgb18.icm.
+    # LittleCMS parity. The committed sRGB profiles always run. The external profiles (RSWOP,
+    # ewrgb18, PRMG, ROMM, Probe) are not in the repository and are skipped here, because no
+    # TPT_ICC_DIR is set. Set TPT_ICC_DIR locally to run them.
     name: LittleCMS oracle
     runs-on: ubuntu-latest
     steps:
