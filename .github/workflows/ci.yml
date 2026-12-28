@@ -49,7 +49,8 @@ jobs:
         with:
           targets: thumbv7em-none-eabihf
       - uses: Swatinem/rust-cache@v2
-      - run: cargo check --workspace --exclude tpt-colour-cli --target thumbv7em-none-eabihf
+      # tpt-colour-wasm depends on wasm-bindgen, which needs std, so it cannot build for a no_std target.
+      - run: cargo check --workspace --exclude tpt-colour-cli --exclude tpt-colour-wasm --target thumbv7em-none-eabihf
 
   deny:
     name: Supply chain (cargo-deny)
