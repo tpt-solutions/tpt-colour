@@ -68,7 +68,7 @@ fn read_png(path: &PathBuf) -> Vec<u8> {
     let mut reader = png::Decoder::new(std::io::BufReader::new(file))
         .read_info()
         .expect("PNG header");
-    let mut buf = vec![0; reader.output_buffer_size()];
+    let mut buf = vec![0; reader.output_buffer_size().expect("PNG buffer size")];
     let info = reader.next_frame(&mut buf).expect("PNG frame");
     assert_eq!(info.color_type, png::ColorType::Rgb);
     assert_eq!(info.bit_depth, png::BitDepth::Eight);
