@@ -26,7 +26,7 @@
 #![no_std]
 
 pub use tpt_colour_core::{
-    composite, contrast, difference, hex, mix, models, palette, parse, space, vision,
+    colour, composite, contrast, difference, hex, mix, models, palette, parse, space, vision,
 };
 pub use tpt_colour_icc as icc;
 pub use tpt_colour_icc::RenderingIntent;

@@ -8,7 +8,7 @@
 //! The space is a zero-sized marker such as [`SRgb`](crate::space::SRgb), so `Colour` has
 //! the same size as its channel array.
 
-use crate::space::ColourSpace;
+use crate::space::{ColourSpace, SRgb};
 
 /// `N` channel values in colour space `S`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -48,6 +48,61 @@ impl<S: ColourSpace<N>, const N: usize> Colour<S, N> {
     }
 }
 
+/// A straight-alpha sRGB colour: gamma-encoded channels and alpha, all in `[0, 1]` for
+/// in-gamut values. Channels are not premultiplied. The space is sRGB by type. Use
+/// [`Srgba::colour`] to get the tagged channel value.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Srgba {
+    /// Red, gamma-encoded.
+    pub r: f32,
+    /// Green, gamma-encoded.
+    pub g: f32,
+    /// Blue, gamma-encoded.
+    pub b: f32,
+    /// Alpha, `0` transparent to `1` opaque.
+    pub a: f32,
+}
+
+impl Srgba {
+    /// Fully transparent black.
+    pub const TRANSPARENT: Srgba = Srgba::rgba(0.0, 0.0, 0.0, 0.0);
+    /// Opaque black.
+    pub const BLACK: Srgba = Srgba::rgb(0.0, 0.0, 0.0);
+    /// Opaque white.
+    pub const WHITE: Srgba = Srgba::rgb(1.0, 1.0, 1.0);
+
+    /// Builds a colour from channels and alpha.
+    #[must_use]
+    pub const fn rgba(r: f32, g: f32, b: f32, a: f32) -> Self {
+        Srgba { r, g, b, a }
+    }
+
+    /// Builds an opaque colour from channels.
+    #[must_use]
+    pub const fn rgb(r: f32, g: f32, b: f32) -> Self {
+        Srgba::rgba(r, g, b, 1.0)
+    }
+
+    /// The same colour with alpha replaced.
+    #[must_use]
+    pub const fn with_alpha(self, a: f32) -> Self {
+        Srgba { a, ..self }
+    }
+
+    /// The channels as a tagged sRGB value, without alpha.
+    #[must_use]
+    pub fn colour(&self) -> SrgbColour {
+        Colour::new(SRgb, [self.r, self.g, self.b])
+    }
+
+    /// Adds alpha to a tagged sRGB value.
+    #[must_use]
+    pub fn from_colour(colour: SrgbColour, alpha: f32) -> Self {
+        let [r, g, b] = colour.channels();
+        Srgba::rgba(r, g, b, alpha)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -83,5 +138,16 @@ mod tests {
     fn conversion_keeps_the_chosen_target_space() {
         let linear = Colour::new(SRgb, [0.5, 0.5, 0.5]).convert(LinearSRgb);
         assert_eq!(linear.space(), &LinearSRgb);
+    }
+
+    #[test]
+    fn srgba_keeps_straight_alpha_and_exposes_the_tagged_channels() {
+        let c = Srgba::rgba(0.2, 0.4, 0.6, 0.5);
+        assert_eq!(c.a, 0.5, "alpha is not premultiplied into the channels");
+        assert_eq!(c.colour().channels(), [0.2, 0.4, 0.6]);
+        assert_eq!(Srgba::from_colour(c.colour(), 0.5), c);
+        assert_eq!(Srgba::rgb(1.0, 1.0, 1.0).a, 1.0);
+        assert_eq!(Srgba::WHITE.with_alpha(0.25).a, 0.25);
+        assert_eq!(Srgba::TRANSPARENT.a, 0.0);
     }
 }
