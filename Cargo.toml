@@ -44,4 +44,4 @@ libm = { version = "0.2", default-features = false }
 # Optional, behind each crate's `serde` feature. Derives only; no runtime codec.
 serde = { version = "1", default-features = false, features = ["derive", "alloc"] }
 # Optional SIMD backend (feature `simd`). Pinned to a verified commit: tpt-simd has no releases yet.
-tpt-simd-vector = { git = "https://github.com/tpt-solutions/tpt-simd", rev = "be4f4c4e9dd8fa60460dcf6aae2afadab5ccd077", default-features = false }
+tpt-simd-vector = { git = "https://github.com/tpt-solutions/tpt-simd", rev = "be4f4c4e9dd8fa60460dcf6aae2afadab5ccd077", version = "0.1.0", default-features = false }
