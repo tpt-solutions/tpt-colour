@@ -61,7 +61,7 @@ fn fit_to_srgb([l, c, h]: [f32; 3]) -> [f32; 3] {
     }
     let (mut lo, mut hi) = (0.0_f32, c);
     for _ in 0..24 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f32::midpoint(lo, hi);
         if in_gamut(encode(mid)) {
             lo = mid;
         } else {
